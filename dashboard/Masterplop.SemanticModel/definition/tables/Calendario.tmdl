@@ -1,0 +1,47 @@
+table Calendario
+	lineageTag: 2dd5eb85-a77d-56c0-b872-315c61c0b55f
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 42ae7a5d-8d0a-5250-900d-72199aa610e7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column MesNum
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2d7b34dc-afa1-5f19-baca-f8544daa5d36
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesNum]
+
+	column Mes
+		dataType: string
+		lineageTag: bdc51ce1-97c5-50e6-9a86-ffa82c738559
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: MesNum
+
+	column Trimestre
+		dataType: string
+		lineageTag: 3f6dadf8-f88e-5997-b792-69149cff03ce
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	partition Calendario = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    CALENDAR(DATE(2024, 1, 1), DATE(2024, 6, 30)),
+				    "MesNum", MONTH([Date]),
+				    "Mes", FORMAT([Date], "mmm", "es-ES"),
+				    "Trimestre", "Trimestre " & QUARTER([Date])
+				)
+

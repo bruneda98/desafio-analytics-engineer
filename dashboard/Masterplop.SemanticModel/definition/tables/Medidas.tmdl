@@ -1,0 +1,228 @@
+table Medidas
+	lineageTag: 9fe6b676-676e-5822-a697-8aae0383054a
+
+	/// Suma de montos. Las devoluciones son negativas, por eso se restan solas.
+	measure 'Gasto Neto' = SUM(Transacciones[amt])
+		formatString: #,0
+		displayFolder: 1. Indicadores
+		lineageTag: 8eb67711-fea2-522c-ba1c-c05cc8d475e5
+
+	/// Volumen: tarjetas distintas con al menos una transacción.
+	measure 'Tarjetas Activas' = DISTINCTCOUNT(Transacciones[card_id])
+		formatString: #,0
+		displayFolder: 1. Indicadores
+		lineageTag: 2470d4de-e45c-5a26-89d9-e5a6fe930089
+
+	/// Ticket trimestral: gasto de crédito dividido entre tarjetas de crédito activas.
+	measure 'Gasto por Tarjeta Crédito' =
+			CALCULATE(
+			    DIVIDE([Gasto Neto], [Tarjetas Activas]),
+			    KEEPFILTERS(Transacciones[product_type] = "Crédito")
+			)
+		formatString: #,0
+		displayFolder: 1. Indicadores
+		lineageTag: 4574b2bc-bb7e-5581-952a-381ac68a57f9
+
+	/// Promedio por transacción de crédito de clientes de Sudamérica.
+	measure 'Ticket Regional' =
+			CALCULATE(
+			    AVERAGE(Transacciones[amt]),
+			    KEEPFILTERS(Transacciones[product_type] = "Crédito"),
+			    KEEPFILTERS(Transacciones[region_tarjeta] = "Sudamérica")
+			)
+		formatString: #,0.00
+		displayFolder: 1. Indicadores
+		lineageTag: 19beb799-f1af-59db-b59c-e9059566d499
+
+	/// Gasto de la categoría entre el gasto de todas las categorías.
+	measure '% Gasto MCG' =
+			DIVIDE(
+			    [Gasto Neto],
+			    CALCULATE([Gasto Neto], REMOVEFILTERS(Transacciones[mcg_name]))
+			)
+		formatString: 0.0%
+		displayFolder: 1. Indicadores
+		lineageTag: def03375-c315-555f-95bc-c422fea8b1c8
+
+	/// Posición de la categoría según su gasto.
+	measure 'Puesto MCG' = RANKX(ALL(Transacciones[mcg_name]), [Gasto Neto])
+		formatString: 0
+		displayFolder: 1. Indicadores
+		lineageTag: 2b40775b-c89c-5e30-a720-4834104cc6f5
+
+	/// Muestra el porcentaje solo para las 10 primeras categorías.
+	measure '% Gasto Top 10' = IF([Puesto MCG] <= 10, [% Gasto MCG])
+		formatString: 0.0%
+		displayFolder: 1. Indicadores
+		lineageTag: c4c2e396-43d8-5b27-9d2c-4af4ee211bce
+
+	/// Gasto contactless entre gasto total.
+	measure '% Contactless' =
+			DIVIDE(
+			    CALCULATE([Gasto Neto], KEEPFILTERS(Transacciones[is_contactless] = 1)),
+			    [Gasto Neto]
+			)
+		formatString: 0.0%
+		displayFolder: 1. Indicadores
+		lineageTag: 4026fbe1-57cd-5f00-bfb3-fe86e4a8e905
+
+	/// Costo total de la campaña de mayo.
+	measure 'Costo Cashback' = SUM('Campaña'[Cashback])
+		formatString: #,0 "USD"
+		displayFolder: 2. Campaña
+		lineageTag: 98fd2837-7c70-5587-a129-8ea977693cdd
+
+	/// Tarjetas que reciben cashback.
+	measure 'Tarjetas con Cashback' = COUNTROWS(FILTER('Campaña', 'Campaña'[Cashback] > 0))
+		formatString: #,0
+		displayFolder: 2. Campaña
+		lineageTag: 4a825fc1-ad03-57aa-a5f0-ddedeb5058c2
+
+	/// Tarjetas que reciben el máximo de 50 USD.
+	measure 'Tarjetas en Tope' = COUNTROWS(FILTER('Campaña', 'Campaña'[Cashback] >= 50))
+		formatString: #,0
+		displayFolder: 2. Campaña
+		lineageTag: f2f6b4f7-3724-5c55-a89c-e31893337007
+
+	/// Parte de las tarjetas beneficiadas que llegó al máximo.
+	measure '% Tarjetas en Tope' = DIVIDE([Tarjetas en Tope], [Tarjetas con Cashback])
+		formatString: 0%
+		displayFolder: 2. Campaña
+		lineageTag: cae8151c-6424-5991-bb8c-615406003c37
+
+	/// Costo si no existiera el máximo de 50 USD.
+	measure 'Costo sin Tope' = SUM('Campaña'[Gasto Neto]) * 0.07
+		formatString: #,0 "USD"
+		displayFolder: 2. Campaña
+		lineageTag: 7d61f8a8-6c92-5431-ac77-ae08cccbf3cf
+
+	/// Lo que se evitó pagar gracias al máximo.
+	measure 'Ahorro por Tope' = [Costo sin Tope] - [Costo Cashback]
+		formatString: #,0 "USD"
+		displayFolder: 2. Campaña
+		lineageTag: 61febb17-eabe-57a6-9c8a-9fadbd1a2470
+
+	/// Gasto de crédito de tarjetas chilenas fuera de Chile.
+	measure 'Gasto Exterior Chile' =
+			CALCULATE(
+			    [Gasto Neto],
+			    Transacciones[product_type] = "Crédito",
+			    Transacciones[ctry_card] = "Chile",
+			    Transacciones[ctry_mrch] <> "Chile"
+			)
+		formatString: #,0
+		displayFolder: 3. Efecto de la campaña
+		lineageTag: c8c274b2-efbb-5cae-a33f-3387d3751e2b
+
+	/// Gasto de crédito fuera de su país de las tarjetas no chilenas.
+	measure 'Gasto Exterior Otros' =
+			CALCULATE(
+			    [Gasto Neto],
+			    Transacciones[product_type] = "Crédito",
+			    FILTER(
+			        ALL(Transacciones[ctry_card], Transacciones[ctry_mrch]),
+			        Transacciones[ctry_card] <> "Chile"
+			            && Transacciones[ctry_card] <> Transacciones[ctry_mrch]
+			    )
+			)
+		formatString: #,0
+		displayFolder: 3. Efecto de la campaña
+		lineageTag: 46c5724e-ae8c-558f-8ad5-1925c2c57174
+
+	/// Variación del gasto en el exterior frente al mes anterior.
+	measure 'Crecimiento Chile' =
+			VAR MesAnterior = CALCULATE([Gasto Exterior Chile], DATEADD(Calendario[Date], -1, MONTH))
+			RETURN
+			    DIVIDE([Gasto Exterior Chile] - MesAnterior, MesAnterior)
+		formatString: 0.0%
+		displayFolder: 3. Efecto de la campaña
+		lineageTag: 3bc3185e-5649-5f8f-9487-92f84c3017f4
+
+	/// Variación del gasto en el exterior frente al mes anterior.
+	measure 'Crecimiento Otros' =
+			VAR MesAnterior = CALCULATE([Gasto Exterior Otros], DATEADD(Calendario[Date], -1, MONTH))
+			RETURN
+			    DIVIDE([Gasto Exterior Otros] - MesAnterior, MesAnterior)
+		formatString: 0.0%
+		displayFolder: 3. Efecto de la campaña
+		lineageTag: 8b1c4fd8-7f3a-5237-9655-1f3173c9088c
+
+	/// Texto de apoyo de la tarjeta KPI.
+	measure 'Nota Tope' = FORMAT([Tarjetas en Tope], "#,0") & " tarjetas alcanzaron los 50 USD"
+		displayFolder: 4. Formato
+		lineageTag: a60201e2-c25e-5ac1-8f10-ab66fdabe5f5
+
+	/// Texto de apoyo de la tarjeta KPI.
+	measure 'Nota Ahorro' = "Sin tope habría costado " & FORMAT([Costo sin Tope], "#,0") & " USD, con el mismo gasto"
+		displayFolder: 4. Formato
+		lineageTag: 19b29062-8e31-544f-8fe6-cc02a57c7eaa
+
+	/// Azul fuerte para las 3 primeras categorías.
+	measure 'Color MCG' = IF([Puesto MCG] <= 3, "#1A56DB", "#9DB8F0")
+		displayFolder: 4. Formato
+		lineageTag: 35ab064a-0b8a-5d4c-be05-7327379397ad
+
+	/// Morado fuerte para los países con mayoría contactless.
+	measure 'Color Contactless' = IF([% Contactless] >= 0.5, "#7C3AED", "#CDB5F8")
+		displayFolder: 4. Formato
+		lineageTag: ca2d023d-a791-5dcd-97ff-94cd2e6fd0eb
+
+	/// Número de transacciones, incluidas las devoluciones.
+	measure 'Cantidad Transacciones' = COUNTROWS(Transacciones)
+		formatString: #,0
+		displayFolder: 5. Vista general
+		lineageTag: 88104301-39b2-5011-9f7f-8bcd095e7ef6
+
+	/// Gasto neto promedio por transacción, crédito y débito.
+	measure 'Ticket Promedio' = DIVIDE([Gasto Neto], [Cantidad Transacciones])
+		formatString: #,0.00
+		displayFolder: 5. Vista general
+		lineageTag: b1b7d7ec-4841-5a0b-bd52-69fe984ed0b3
+
+	/// Parte del gasto total que aporta cada grupo.
+	measure '% del Gasto' = DIVIDE([Gasto Neto], CALCULATE([Gasto Neto], ALLSELECTED(Transacciones)))
+		formatString: 0.0%
+		displayFolder: 5. Vista general
+		lineageTag: 9b7d4d80-9ef5-5077-b939-e06ab4eecf7b
+
+	/// Parte de las tarjetas activas que aporta cada grupo.
+	measure '% de Tarjetas' = DIVIDE([Tarjetas Activas], CALCULATE([Tarjetas Activas], ALLSELECTED(Transacciones)))
+		formatString: 0.0%
+		displayFolder: 5. Vista general
+		lineageTag: e06fb99b-90ed-594d-b773-b0e7aa64ee46
+
+	/// Gasto en comercios fuera del país del cliente.
+	measure '% Gasto Exterior' =
+			DIVIDE(
+			    CALCULATE(
+			        [Gasto Neto],
+			        KEEPFILTERS(
+			            FILTER(
+			                ALL(Transacciones[ctry_card], Transacciones[ctry_mrch]),
+			                Transacciones[ctry_card] <> Transacciones[ctry_mrch]
+			            )
+			        )
+			    ),
+			    [Gasto Neto]
+			)
+		formatString: 0%
+		displayFolder: 5. Vista general
+		lineageTag: d34835c5-d74c-5fc9-90f8-fb1e1b207d8a
+
+	/// Azul fuerte para los 5 países con más gasto.
+	measure 'Color País' = IF(RANKX(ALL(Transacciones[ctry_card]), [Gasto Neto]) <= 5, "#1A56DB", "#9DB8F0")
+		displayFolder: 5. Vista general
+		lineageTag: dbb33ef0-7f79-58ae-89f3-1e8bf582a3ad
+
+	column Columna
+		dataType: string
+		isHidden
+		lineageTag: 889d80a3-6427-5707-974f-11cf18425e1d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Columna]
+
+	partition Medidas = calculated
+		mode: import
+		source = ROW("Columna", "")
+

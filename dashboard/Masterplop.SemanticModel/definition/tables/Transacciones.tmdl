@@ -1,0 +1,89 @@
+table Transacciones
+	lineageTag: 96404f90-0a24-5e3a-b235-fb40b43cda27
+
+	column card_id
+		dataType: int64
+		formatString: 0
+		lineageTag: bb65851c-25af-5c01-8a4b-56d22fd4d161
+		summarizeBy: none
+		sourceColumn: card_id
+
+	column product_name
+		dataType: string
+		lineageTag: ad60cc8b-2404-55c6-993d-7619eb4abb8d
+		summarizeBy: none
+		sourceColumn: product_name
+
+	column product_type
+		dataType: string
+		lineageTag: d3e255a2-a7cc-58ac-ba6f-b98995eeb5db
+		summarizeBy: none
+		sourceColumn: product_type
+
+	column amt
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 7b8c8235-fd0d-58eb-acb7-81ab92b090b7
+		summarizeBy: none
+		sourceColumn: amt
+
+	column es_devolucion
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f15686d-8407-5f9c-be28-2b93ef593935
+		summarizeBy: none
+		sourceColumn: es_devolucion
+
+	column is_contactless
+		dataType: int64
+		formatString: 0
+		lineageTag: b8205741-533c-5fda-bcbe-f2fcf1938a13
+		summarizeBy: none
+		sourceColumn: is_contactless
+
+	column prch_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f6fccb58-542e-5036-9926-74ac672565e4
+		summarizeBy: none
+		sourceColumn: prch_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ctry_card
+		dataType: string
+		lineageTag: 376a877e-4f51-50aa-b9d5-c5c92a9ccab3
+		summarizeBy: none
+		sourceColumn: ctry_card
+
+	column ctry_mrch
+		dataType: string
+		lineageTag: d9d374a1-92a7-5783-aa6f-95292324a491
+		summarizeBy: none
+		sourceColumn: ctry_mrch
+
+	column region_tarjeta
+		dataType: string
+		lineageTag: 0ac155d7-00df-53fa-a191-163f3c192a16
+		summarizeBy: none
+		sourceColumn: region_tarjeta
+
+	column mcg_name
+		dataType: string
+		lineageTag: 64a9dadd-111e-51a6-a191-a3e43a0a3441
+		summarizeBy: none
+		sourceColumn: mcg_name
+
+	partition Transacciones = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(".\SQLEXPRESS01", "Masterplop"),
+				    Vista = Origen{[Schema = "dbo", Item = "vw_transac_pbi"]}[Data],
+				    Columnas = Table.SelectColumns(Vista, {"card_id", "product_name", "product_type", "amt", "es_devolucion", "is_contactless", "prch_date", "ctry_card", "ctry_mrch", "region_tarjeta", "mcg_name"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"card_id", Int64.Type}, {"product_name", type text}, {"product_type", type text}, {"amt", Currency.Type}, {"es_devolucion", Int64.Type}, {"is_contactless", Int64.Type}, {"prch_date", type date}, {"ctry_card", type text}, {"ctry_mrch", type text}, {"region_tarjeta", type text}, {"mcg_name", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

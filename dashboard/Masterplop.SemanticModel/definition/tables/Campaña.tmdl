@@ -1,0 +1,50 @@
+table Campaña
+	lineageTag: 8ac1a1ea-dfa9-50e6-a475-88cc7550c4e7
+
+	column card_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b5c18c17-2411-5f2a-8cf4-d52fd8bd2dce
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Transacciones[card_id]
+
+	column 'Gasto Neto'
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 8dad9e13-208b-5c5d-acbb-0c49dfd4a891
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Gasto Neto]
+
+	column Cashback
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 211ab336-fab6-5a6f-99b6-891779b6164b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cashback]
+
+	partition Campaña = calculated
+		mode: import
+		source =
+				// 1) Gasto neto de mayo: una fila por tarjeta (igual que la CTE gasto_tarjeta)
+				VAR GastoTarjeta =
+				    CALCULATETABLE(
+				        ADDCOLUMNS(
+				            VALUES(Transacciones[card_id]),
+				            "Gasto Neto", CALCULATE(SUM(Transacciones[amt]))
+				        ),
+				        Transacciones[product_type] = "Crédito",
+				        Transacciones[ctry_card] = "Chile",
+				        Transacciones[ctry_mrch] <> "Chile",
+				        Transacciones[prch_date] >= DATE(2024, 5, 1),
+				        Transacciones[prch_date] < DATE(2024, 6, 1)
+				    )
+				// 2) 7% por tarjeta, entre 0 y 50 USD (igual que la CTE cashback_tarjeta)
+				RETURN
+				    ADDCOLUMNS(
+				        GastoTarjeta,
+				        "Cashback", MAX(0, MIN(CONVERT([Gasto Neto], DOUBLE) * 0.07, 50))
+				    )
+
