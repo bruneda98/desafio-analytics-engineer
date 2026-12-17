@@ -1,0 +1,4 @@
+relationship 75b35b8b-eef8-5176-9ed0-ab2c2291b3a1
+	fromColumn: Transacciones.prch_date
+	toColumn: Calendario.Date
+
