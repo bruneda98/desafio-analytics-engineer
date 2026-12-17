@@ -2,7 +2,7 @@
 
 Análisis de un semestre de transacciones de tarjetas para la gerencia de Masterplop, con SQL Server y Power BI.
 
-**Dashboard:** [descargar Masterplop.pbix](dashboard/Masterplop.pbix). Se abre con Power BI Desktop; incluye los datos y los filtros funcionan sin conexión a SQL Server.
+**Dashboard:** [descargar Masterplop.pbix](dashboard/Masterplop.pbix). Se abre con Power BI Desktop; incluye los datos y los filtros funcionan sin conexión a SQL Server. Tiene dos hojas: **Resumen General** (visión del negocio) y **Campaña Cashback** (los cinco indicadores y el reto de mayo).
 
 **Uso de IA:** [AI_LOG.md](AI_LOG.md)
 
@@ -10,6 +10,7 @@ Análisis de un semestre de transacciones de tarjetas para la gerencia de Master
 
 | Archivo | Qué contiene |
 |---|---|
+| `sql/00_carga.sql` | Creación de la base y carga de los archivos originales |
 | `sql/01_vistas.sql` | Vistas de limpieza y controles de calidad |
 | `sql/02_indicadores.sql` | Los cinco indicadores |
 | `sql/03_campana_cashback.sql` | Campaña de mayo: costo, tope por producto y efecto en el gasto |
@@ -19,8 +20,8 @@ Análisis de un semestre de transacciones de tarjetas para la gerencia de Master
 
 ## Cómo reproducirlo
 
-1. Cargar `db_transac.csv` y `mcg_list.xlsx` en una base `Masterplop` de SQL Server, en las tablas `dbo.db_transac` y `dbo.mcg_list`.
-2. Ejecutar los tres archivos de `sql/` en orden.
+1. En SQL Server 2017 o superior, ejecutar `sql/00_carga.sql` después de cambiar la ruta de los archivos. Todo se carga como texto, porque las fechas y horas traen formatos mezclados.
+2. Ejecutar los otros tres archivos de `sql/` en orden.
 3. Abrir `dashboard/Masterplop.pbip`, cambiar el servidor si hace falta y pulsar **Actualizar**.
 
 Para ver el dashboard no hace falta nada de esto: basta con abrir el `.pbix`. Los archivos originales (CSV y Excel) no se incluyen en el repositorio.
@@ -55,7 +56,7 @@ El cálculo está en `sql/03_campana_cashback.sql` y tiene tres pasos:
 | `GROUP BY card_id` antes del tope | El premio es "del mes" y el tope es "por tarjeta" | Con el tope por transacción, el costo subiría a 408,059 USD (+129%) |
 | `CASE` con máximo de 50 | Es la letra chica de la campaña | El costo subiría a 512,357 USD (+187%) |
 | `SUM(amt)` con montos negativos | Una compra devuelta no debe generar premio | El costo subiría 0.08% |
-| `ctry_mrch <> 'Chile'` | El enunciado pide este campo | El campo `is_xb` solo marca cerca de la mitad de estas compras, así que el costo quedaría subestimado |
+| `ctry_mrch <> 'Chile'` | El enunciado pide este campo | El campo `is_xb` solo marca cerca de la mitad de estas compras: el costo bajaría a 128,695 USD (-28%) |
 | `>= '20240501'` y `< '20240601'` | Cubre el mes completo, sin depender del idioma del servidor | Un formato como `'01/05/2024'` puede leerse como 5 de enero |
 
 ## 2. Los cinco indicadores
@@ -65,7 +66,7 @@ Las consultas están en `sql/02_indicadores.sql`.
 | Indicador | Instrucción principal | Resultado | Qué significa |
 |---|---|---|---|
 | **Volumen** | `COUNT(DISTINCT card_id)`: cuenta tarjetas, no compras | Crédito: 46,747 → 51,037. Débito: 8,224 → 8,960 | La base activa creció cerca de 9% |
-| **Ticket trimestral** | `SUM(amt) / COUNT(DISTINCT card_id)`: gasto por tarjeta, no por compra | 3,229.40 → 5,019.38 USD | Cada tarjeta de crédito gastó 55% más |
+| **Ticket trimestral** | `SUM(amt) / COUNT(DISTINCT card_id)`: gasto por tarjeta. Con `AVG(amt)` saldría el promedio por compra (169.06 → 223.15) | 3,229.40 → 5,019.38 USD | Cada tarjeta de crédito gastó 55% más |
 | **Ticket regional** | `AVG(amt)`: promedio por transacción | De 67.59 (P1) a 1,008.62 USD (P5) | Una compra con P5 vale 15 veces una con P1 |
 | **Top comercios** | `SUM(SUM(amt)) OVER ()`: porcentaje sobre el gasto total | Supermercados 22.16%, restaurantes 17.12%, entretenimiento 13.40% | Tres categorías concentran el 53% del gasto |
 | **Adopción tecnológica** | `SUM(CASE WHEN is_contactless = 1 ...)`: separa el gasto contactless sin perder el total | Cinco países cerca de 70%; doce cerca de 20% | Hay dos grupos de países muy marcados |

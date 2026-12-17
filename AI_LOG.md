@@ -7,9 +7,10 @@ Usé Claude (Claude Code) como tutor, revisor y asistente de desarrollo. Aquí e
 | Parte | Yo | IA |
 |---|---|---|
 | Reglas del negocio | Decidí restar devoluciones, usar `ctry_card` como país del cliente y mostrar el MCG 35 como "Sin categoría" | Midió cuánto cambiaba el resultado con cada lectura |
-| SQL de la campaña | Escribí los filtros y la agrupación por tarjeta, en varios intentos | Revisó cada intento y completó el tope de 50 USD y el resumen final |
-| SQL de los indicadores | Escribí las cinco consultas | Dio la estructura de las primeras, las revisó y las ordenó en archivos |
-| Dashboard | Definí el diseño a partir de un tablero mío, los colores y ajusté los textos | Dibujó el boceto y generó el modelo, las medidas DAX y la página |
+| Carga y limpieza | Cargué los datos y definí las vistas | Ordenó las vistas en un archivo, agregó los controles de calidad y escribió el script de carga |
+| SQL de la campaña | Escribí los filtros y la agrupación por tarjeta, en varios intentos | Revisó cada intento y completó el tope de 50 USD y el resumen final, y agregó los análisis por producto y contra otros países |
+| SQL de los indicadores | Escribí las cinco consultas; en las primeras partí de una estructura que me dio la IA | Dio la estructura de las primeras, las revisó y las ordenó en archivos |
+| Dashboard | Definí el diseño a partir de un tablero mío, los colores y ajusté los textos | Dibujó el boceto y generó el modelo, las medidas DAX y las dos hojas |
 | Documentación | Revisión final | Redactó el primer borrador del README y de este registro |
 
 ## Prompts que más me sirvieron
@@ -43,6 +44,20 @@ Usé Claude (Claude Code) como tutor, revisor y asistente de desarrollo. Aquí e
 > "Te voy a dar una referencia de un dashboard que ya he hecho. [...] Primero hacer un sketch de cómo quedaría plasmado en el Power BI."
 
 **Qué destrabó:** el tiempo. Aprobé el diseño antes de construirlo. Al preparar las conclusiones, la IA propuso comparar Chile con los países sin campaña, y de ahí salió el hallazgo de que no se ve un efecto claro en el gasto.
+
+### 5. Auditar la entrega con agentes
+
+> "Agregar agentes para que hagan una auditoría para ver que hayamos cumplido con todos los requerimientos que nos dan las instrucciones."
+
+Tres agentes de IA compararon la entrega con el PDF del desafío, cada uno por separado y sin poder modificar los archivos de la entrega.
+
+| Agente | Qué revisó | Qué encontró | Qué se corrigió |
+|---|---|---|---|
+| SQL y cifras | Recalculó los indicadores y la campaña desde el CSV original, con Python | Todo coincide, pero faltaba explicar cómo cargar los datos | Se agregó `sql/00_carga.sql` |
+| Dashboard | Indicadores, medidas, colores, textos y posiciones | Una tilde, una imagen duplicada y cifras de campaña que no responden a los filtros sin avisarlo | Se corrigieron los textos y se agregó el aviso |
+| Documentación | README, AI Log y coherencia con el código | Faltaba cuantificar el impacto de `is_xb` y precisar qué hizo la IA | Se actualizaron el README y este registro |
+
+**Qué mejoró:** los cálculos quedaron confirmados por un segundo camino, independiente de SQL Server. Las sugerencias también se comprobaron: un agente indicó que los cinco indicadores estaban en la hoja Resumen General, y en realidad están en Campaña Cashback.
 
 ## Cómo verifiqué lo que hizo la IA
 
