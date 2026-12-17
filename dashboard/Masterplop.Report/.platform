@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Masterplop"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7f8332fb-8a0a-5abd-bcc1-e98f89dfe48d"
+  }
+}
