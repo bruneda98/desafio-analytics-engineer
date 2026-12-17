@@ -1,0 +1,4 @@
+# Datos originales y archivos locales
+*.csv
+*.xlsx
+**/.pbi/
