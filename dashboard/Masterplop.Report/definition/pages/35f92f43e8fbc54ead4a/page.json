@@ -1,0 +1,105 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "35f92f43e8fbc54ead4a",
+  "displayName": "Campaña Cashback",
+  "displayOption": "FitToWidth",
+  "height": 1500,
+  "width": 1400,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F2F5'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F2F5'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "d8d5fed8c89d516034f9",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aa044e97c3c9c35c63ce",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    },
+    {
+      "source": "42a0a271f612d25a9018",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    },
+    {
+      "source": "144c6b1343b21c4a53d9",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4c3d96b2867e5add7418",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    },
+    {
+      "source": "3cf074e0a3a988fbcdb8",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    },
+    {
+      "source": "94fa788c0d71be8049c5",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e323c8634eebdd2095a8",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    },
+    {
+      "source": "46e367a652706791f4dd",
+      "target": "5bdd2589859fc8caa4ee",
+      "type": "NoFilter"
+    }
+  ]
+}
