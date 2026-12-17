@@ -2,7 +2,7 @@
 
 Análisis de un semestre de transacciones de tarjetas para la gerencia de Masterplop, con SQL Server y Power BI.
 
-**Dashboard:** [descargar Masterplop.pbix](dashboard/Masterplop.pbix). Se abre con Power BI Desktop; incluye los datos y los filtros funcionan sin conexión a SQL Server. Tiene dos hojas: **Resumen General** (visión del negocio) y **Campaña Cashback** (los cinco indicadores y el reto de mayo).
+**Dashboard:** [descargar Masterplop.pbix](dashboard/Masterplop.pbix). Se abre con Power BI Desktop; incluye los datos, así que funciona sin conexión a SQL Server. Tiene dos hojas: **Resumen General** (visión del negocio, con filtros para explorar) y **Campaña Cashback** (el reto de mayo y los cinco indicadores, con cifras fijas).
 
 **Uso de IA:** [AI_LOG.md](AI_LOG.md)
 

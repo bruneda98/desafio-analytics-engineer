@@ -54,7 +54,7 @@ Tres agentes de IA compararon la entrega con el PDF del desafío, cada uno por s
 | Agente | Qué revisó | Qué encontró | Qué se corrigió |
 |---|---|---|---|
 | SQL y cifras | Recalculó los indicadores y la campaña desde el CSV original, con Python | Todo coincide, pero faltaba explicar cómo cargar los datos | Se agregó `sql/00_carga.sql` |
-| Dashboard | Indicadores, medidas, colores, textos y posiciones | Una tilde, una imagen duplicada y cifras de campaña que no responden a los filtros sin avisarlo | Se corrigieron los textos y se agregó el aviso |
+| Dashboard | Indicadores, medidas, colores, textos y posiciones | Una tilde, una imagen duplicada y cifras de campaña que no responden a los filtros sin avisarlo | Quité los filtros de la hoja de campaña, porque responde preguntas con cifras fijas, y los dejé solo en Resumen General |
 | Documentación | README, AI Log y coherencia con el código | Faltaba cuantificar el impacto de `is_xb` y precisar qué hizo la IA | Se actualizaron el README y este registro |
 
 **Qué mejoró:** los cálculos quedaron confirmados por un segundo camino, independiente de SQL Server. Las sugerencias también se comprobaron: un agente indicó que los cinco indicadores estaban en la hoja Resumen General, y en realidad están en Campaña Cashback.
